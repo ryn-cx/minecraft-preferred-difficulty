@@ -7,6 +7,7 @@ import net.fabricmc.loader.api.FabricLoader
 import net.minecraft.commands.Commands
 import net.minecraft.network.chat.Component
 import net.minecraft.server.MinecraftServer
+import net.minecraft.server.permissions.PermissionCheck
 import net.minecraft.server.permissions.Permissions
 import net.minecraft.world.Difficulty
 import org.slf4j.LoggerFactory
@@ -15,6 +16,7 @@ import java.nio.file.Path
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
+// TODO: Validate
 object PreferredDifficulty : ModInitializer {
     private val logger = LoggerFactory.getLogger("preferred-difficulty")
 
@@ -28,6 +30,7 @@ object PreferredDifficulty : ModInitializer {
     @Volatile
     private var minimumDifficulty: Difficulty = Difficulty.PEACEFUL
 
+    // TODO: Validate
     override fun onInitialize() {
         loadStore()
         loadMinimum()
@@ -86,7 +89,7 @@ object PreferredDifficulty : ModInitializer {
             dispatcher.register(root)
 
             val minRoot = Commands.literal("minimumpreferreddifficulty")
-                .requires { it.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER) }
+                .requires(Commands.hasPermission(PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
                 .executes { ctx ->
                     ctx.source.sendSuccess(
                         { Component.literal("Global minimum difficulty: ${minimumDifficulty.name}.") },
